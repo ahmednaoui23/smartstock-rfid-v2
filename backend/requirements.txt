@@ -1,0 +1,10 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+psycopg2-binary==2.9.10
+paho-mqtt==2.1.0
+python-dotenv==1.0.1
+PyJWT==2.9.0
+passlib==1.7.4
+bcrypt>=4.0,<5
+requests==2.32.3

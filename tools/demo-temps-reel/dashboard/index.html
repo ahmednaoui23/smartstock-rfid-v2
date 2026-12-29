@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SmartStock RFID — Tableau de bord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="fond-grille" aria-hidden="true"></div>
+
+<header class="entete">
+  <div class="entete__identite">
+    <div class="entete__marque">
+      <span class="entete__pastille"></span>
+      <div>
+        <h1>SmartStock <span>RFID</span></h1>
+        <p>Traçabilité de stock en temps réel</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="entete__etat">
+    <div class="etat-connexion" id="etat-connexion" data-etat="attente">
+      <span class="etat-connexion__point"></span>
+      <span class="etat-connexion__texte" id="etat-connexion-texte">Connexion en cours…</span>
+    </div>
+    <div class="entete__horloge" id="horloge">--:--:--</div>
+  </div>
+</header>
+
+<main class="contenu">
+
+  <!-- Indicateurs clés -->
+  <section class="bande-kpi" aria-label="Indicateurs clés">
+    <article class="carte-kpi">
+      <span class="carte-kpi__libelle">Articles suivis</span>
+      <span class="carte-kpi__valeur" id="kpi-total">—</span>
+    </article>
+    <article class="carte-kpi">
+      <span class="carte-kpi__libelle">En stock</span>
+      <span class="carte-kpi__valeur" id="kpi-en-stock">—</span>
+    </article>
+    <article class="carte-kpi carte-kpi--avertissement">
+      <span class="carte-kpi__libelle">Articles critiques</span>
+      <span class="carte-kpi__valeur" id="kpi-critiques">—</span>
+    </article>
+    <article class="carte-kpi carte-kpi--critique">
+      <span class="carte-kpi__libelle">Alertes actives</span>
+      <span class="carte-kpi__valeur" id="kpi-alertes">—</span>
+    </article>
+    <article class="carte-kpi">
+      <span class="carte-kpi__libelle">Entrées du jour</span>
+      <span class="carte-kpi__valeur" id="kpi-entrees">—</span>
+    </article>
+    <article class="carte-kpi">
+      <span class="carte-kpi__libelle">Sorties du jour</span>
+      <span class="carte-kpi__valeur" id="kpi-sorties">—</span>
+    </article>
+  </section>
+
+  <!-- Grille principale -->
+  <section class="grille-principale">
+
+    <div class="colonne colonne--principale">
+
+      <div class="panneau panneau--grand">
+        <div class="panneau__entete">
+          <h2>Mouvements en temps réel</h2>
+          <p>Entrées et sorties cumulées, dernières minutes</p>
+        </div>
+        <div class="panneau__corps">
+          <canvas id="graphique-mouvements" height="110"></canvas>
+        </div>
+      </div>
+
+      <div class="panneau panneau--grand">
+        <div class="panneau__entete">
+          <h2>Niveau de stock par article</h2>
+          <p>Quantité actuelle comparée au seuil d'alerte</p>
+        </div>
+        <div class="panneau__corps">
+          <canvas id="graphique-stock" height="170"></canvas>
+        </div>
+      </div>
+
+      <div class="rangee-deux">
+        <div class="panneau">
+          <div class="panneau__entete">
+            <h2>Répartition par catégorie</h2>
+            <p>Part de chaque type d'article</p>
+          </div>
+          <div class="panneau__corps">
+            <canvas id="graphique-categories" height="190"></canvas>
+          </div>
+        </div>
+
+        <div class="panneau">
+          <div class="panneau__entete">
+            <h2>Répartition par zone</h2>
+            <p>Volume d'articles par emplacement</p>
+          </div>
+          <div class="panneau__corps">
+            <canvas id="graphique-zones" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="colonne colonne--laterale">
+
+      <div class="panneau">
+        <div class="panneau__entete">
+          <h2>Taux d'articles critiques</h2>
+          <p>Sous le seuil minimal ou en rupture</p>
+        </div>
+        <div class="panneau__corps panneau__corps--centre">
+          <div class="jauge" id="jauge-critique">
+            <svg viewBox="0 0 140 140">
+              <circle class="jauge__fond" cx="70" cy="70" r="58"></circle>
+              <circle class="jauge__valeur" id="jauge-cercle" cx="70" cy="70" r="58"></circle>
+            </svg>
+            <div class="jauge__texte">
+              <span id="jauge-pourcentage">0%</span>
+              <small>critiques</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panneau panneau--flux">
+        <div class="panneau__entete">
+          <h2>Flux d'événements</h2>
+          <p>Derniers mouvements détectés par le lecteur</p>
+        </div>
+        <div class="panneau__corps panneau__corps--sans-marge">
+          <ul class="flux-evenements" id="flux-evenements"></ul>
+        </div>
+      </div>
+
+      <div class="panneau panneau--alertes">
+        <div class="panneau__entete">
+          <h2>Alertes actives</h2>
+          <p>Articles nécessitant une action</p>
+        </div>
+        <div class="panneau__corps panneau__corps--sans-marge">
+          <ul class="liste-alertes" id="liste-alertes">
+            <li class="liste-alertes__vide">Aucune alerte pour le moment</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+</main>
+
+<footer class="pied">
+  <span>SmartStock RFID — Simulation de flux temps réel via WebSocket</span>
+  <span id="pied-horodatage"></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

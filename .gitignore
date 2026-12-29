@@ -1,0 +1,29 @@
+# Secrets
+.env
+backend/.env
+firmware/**/secrets.h
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Autres secrets et sauvegardes
+.env.*
+!.env.example
+secrets.h
+*.pem
+*.key
+*.log
+backup*.sql

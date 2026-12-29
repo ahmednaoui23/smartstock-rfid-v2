@@ -1,0 +1,476 @@
+/* ==========================================================================
+   SmartStock RFID — Tableau de bord
+   Palette industrielle sobre : ardoise graphite + cyan capteur + cuivre.
+   ========================================================================== */
+
+:root {
+  --fond: #0F131A;
+  --fond-grille: #131822;
+  --surface: #171C26;
+  --surface-haute: #1E2530;
+  --bordure: #2A3140;
+  --bordure-vive: #3A4356;
+
+  --texte-principal: #E7EAF0;
+  --texte-secondaire: #8993A8;
+  --texte-tertiaire: #5C6579;
+
+  --accent: #4FC3D9;
+  --accent-vif: #6FD6EA;
+  --cuivre: #D99A5B;
+
+  --statut-ok: #3FBF8F;
+  --statut-avertissement: #E0A458;
+  --statut-critique: #E5636C;
+
+  --police-affichage: 'Space Grotesk', sans-serif;
+  --police-corps: 'Inter', sans-serif;
+  --police-donnees: 'IBM Plex Mono', monospace;
+
+  --rayon: 10px;
+  --ombre: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--fond);
+  color: var(--texte-principal);
+  font-family: var(--police-corps);
+  min-height: 100vh;
+}
+
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+.fond-grille {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--fond-grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fond-grille) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-vif);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------- En-tête ---------------------------------- */
+
+.entete {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 36px;
+  border-bottom: 1px solid var(--bordure);
+  background: linear-gradient(180deg, rgba(23, 28, 38, 0.9), rgba(23, 28, 38, 0.4));
+  backdrop-filter: blur(6px);
+}
+
+.entete__marque {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.entete__pastille {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(79, 195, 217, 0.15);
+}
+
+.entete__pastille::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  animation: balayage 2.4s ease-out infinite;
+}
+
+@keyframes balayage {
+  0% { transform: scale(0.6); opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.entete h1 {
+  font-family: var(--police-affichage);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.entete h1 span {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.entete__marque p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--texte-secondaire);
+}
+
+.entete__etat {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.etat-connexion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--texte-secondaire);
+}
+
+.etat-connexion__point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--texte-tertiaire);
+}
+
+.etat-connexion[data-etat="connecte"] .etat-connexion__point { background: var(--statut-ok); }
+.etat-connexion[data-etat="connecte"] { color: var(--statut-ok); border-color: rgba(63, 191, 143, 0.3); }
+
+.etat-connexion[data-etat="deconnecte"] .etat-connexion__point { background: var(--statut-critique); }
+.etat-connexion[data-etat="deconnecte"] { color: var(--statut-critique); border-color: rgba(229, 99, 108, 0.3); }
+
+.entete__horloge {
+  font-family: var(--police-donnees);
+  font-size: 14px;
+  color: var(--texte-secondaire);
+  min-width: 74px;
+  text-align: right;
+}
+
+/* ---------------------------------- Contenu ---------------------------------- */
+
+.contenu {
+  position: relative;
+  z-index: 1;
+  padding: 28px 36px 12px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Bande KPI */
+
+.bande-kpi {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.carte-kpi {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease;
+}
+
+.carte-kpi__libelle {
+  font-size: 12px;
+  color: var(--texte-secondaire);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.carte-kpi__valeur {
+  font-family: var(--police-donnees);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--texte-principal);
+}
+
+.carte-kpi--avertissement .carte-kpi__valeur { color: var(--statut-avertissement); }
+.carte-kpi--critique .carte-kpi__valeur { color: var(--statut-critique); }
+
+/* Grille principale */
+
+.grille-principale {
+  display: grid;
+  grid-template-columns: 2.1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rangee-deux {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+/* Panneaux */
+
+.panneau {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panneau__entete {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.panneau__entete h2 {
+  font-family: var(--police-affichage);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+
+.panneau__entete p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--texte-secondaire);
+}
+
+.panneau__corps {
+  padding: 18px 20px 20px;
+  flex: 1;
+  position: relative;
+}
+
+.panneau__corps--centre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panneau__corps--sans-marge {
+  padding: 0;
+}
+
+.panneau--grand .panneau__corps { min-height: 220px; }
+
+/* Jauge circulaire */
+
+.jauge {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+.jauge__fond {
+  fill: none;
+  stroke: var(--surface-haute);
+  stroke-width: 12;
+}
+
+.jauge__valeur {
+  fill: none;
+  stroke: var(--statut-critique);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 364.4;
+  stroke-dashoffset: 364.4;
+  transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+}
+
+.jauge__texte {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.jauge__texte span {
+  font-family: var(--police-donnees);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.jauge__texte small {
+  font-size: 11px;
+  color: var(--texte-secondaire);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Flux d'événements */
+
+.flux-evenements {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.flux-evenements li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 20px;
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--bordure);
+  animation: apparition 0.35s ease;
+}
+
+.flux-evenements li:last-child { border-bottom: none; }
+
+.flux-evenements .heure {
+  font-family: var(--police-donnees);
+  color: var(--texte-tertiaire);
+  font-size: 11.5px;
+}
+
+.flux-evenements .description {
+  color: var(--texte-principal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flux-evenements .description strong { color: var(--texte-principal); font-weight: 500; }
+
+.etiquette {
+  font-family: var(--police-donnees);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.etiquette--entree { color: var(--statut-ok); background: rgba(63, 191, 143, 0.12); }
+.etiquette--sortie { color: var(--accent); background: rgba(79, 195, 217, 0.12); }
+
+/* Alertes */
+
+.liste-alertes {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.liste-alertes__vide {
+  padding: 20px;
+  text-align: center;
+  color: var(--texte-tertiaire);
+  font-size: 13px;
+}
+
+.liste-alertes li:not(.liste-alertes__vide) {
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--bordure);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: apparition 0.35s ease;
+}
+
+.liste-alertes li:last-child { border-bottom: none; }
+
+.alerte__point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.alerte--critique .alerte__point { background: var(--statut-critique); }
+.alerte--avertissement .alerte__point { background: var(--statut-avertissement); }
+
+.alerte__contenu p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--texte-principal);
+  line-height: 1.4;
+}
+
+.alerte__contenu span {
+  font-family: var(--police-donnees);
+  font-size: 11px;
+  color: var(--texte-tertiaire);
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pied de page */
+
+.pied {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 36px 26px;
+  max-width: 1440px;
+  margin: 0 auto;
+  font-size: 11.5px;
+  color: var(--texte-tertiaire);
+  font-family: var(--police-donnees);
+}
+
+/* ---------------------------------- Réactif ---------------------------------- */
+
+@media (max-width: 1180px) {
+  .bande-kpi { grid-template-columns: repeat(3, 1fr); }
+  .grille-principale { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .entete { padding: 18px 20px; flex-wrap: wrap; gap: 12px; }
+  .contenu { padding: 20px 18px; }
+  .bande-kpi { grid-template-columns: repeat(2, 1fr); }
+  .rangee-deux { grid-template-columns: 1fr; }
+  .pied { flex-direction: column; gap: 4px; padding: 12px 20px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entete__pastille::after { animation: none; }
+  .flux-evenements li, .liste-alertes li { animation: none; }
+}
