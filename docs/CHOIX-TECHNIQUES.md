@@ -1,4 +1,4 @@
-# Choix techniques et réponses de soutenance
+# Choix techniques
 
 ## Architecture
 ```mermaid
@@ -34,10 +34,10 @@ L'opérateur d'un **scan** (champ du message MQTT `UID:MODE:operateur:entrepot`)
 - sinon → `non_identifie` (et un avertissement dans les logs) ;
 - avec `STRICT_OPERATOR=true` → le scan est rejeté.
 
-Le firmware actuel n'envoie que l'UID du tag : les mouvements physiques sont donc `non_identifie`. Les scans simulés depuis l'interface sont attribués à l'administrateur connecté.
+Le firmware n'envoie que l'UID du tag. L'opérateur scanne d'abord son badge, rattaché à son compte par un admin (`PUT /api/auth/users/{id}/badge`) : ses scans suivants lui sont attribués pendant 5 minutes. Sans badge, le mouvement est `non_identifie`. Les scans simulés depuis l'interface sont attribués à l'administrateur connecté.
 
 ## Limites connues et évolutions
-- **Identification de l'opérateur au lecteur** : ajouter un badge opérateur (un tag RFID rattaché à un compte) que l'on scanne avant les articles.
+- Sessions des badges en mémoire : elles se ferment si le backend redémarre.
 - Broker MQTT ouvert en développement : en production, authentification + TLS.
 - Limiteur de connexion en mémoire : suffisant pour une instance, à remplacer par Redis avec plusieurs workers.
 - Pas de migrations versionnées (Alembic) : `db/schema.sql` est idempotent mais ne gère pas les évolutions complexes.
